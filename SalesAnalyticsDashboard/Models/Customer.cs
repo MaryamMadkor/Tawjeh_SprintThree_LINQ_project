@@ -9,9 +9,9 @@ namespace SalesAnalyticsDashboard.Models
         public int Id { get; init; }
         public string Name { get; set; } = "unknown";
         public string Email { get; set; } = string.Empty;
-        public Customer(string name, string email)
+        public Customer(int id, string name, string email)
         {
-            Name = name; Email = email;
+            Id = id; Name = name; Email = email;
         }
     }
 }

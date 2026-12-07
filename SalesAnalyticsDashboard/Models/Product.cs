@@ -10,9 +10,9 @@ namespace SalesAnalyticsDashboard.Models
         public string Name { get; set; } = "Not Specified";
         public int CategoryId { get; set; }
         public decimal Price { get; set; }
-        public Product(string name, int catId, decimal price)
+        public Product(int id, string name, int catId, decimal price)
         {
-            Name = name; CategoryId = catId; Price = price;
+            Id = id; Name = name; CategoryId = catId; Price = price;
         }
     }
 }

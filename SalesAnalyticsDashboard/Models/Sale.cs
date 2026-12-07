@@ -11,9 +11,9 @@ namespace SalesAnalyticsDashboard.Models
         public int ProductId { get; init; }
         public int Quantity { get; set; }
         public DateTime SaleDate { get; set; } = DateTime.Now;
-        public Sale(int cusId, int proId, int quantity)
+        public Sale(int id, int cusId, int proId, int quantity, DateTime date)
         {
-            CustomerId = cusId; ProductId = proId; Quantity = quantity;
+            Id = id;  CustomerId = cusId; ProductId = proId; Quantity = quantity; SaleDate = date;
         }
     }
 }

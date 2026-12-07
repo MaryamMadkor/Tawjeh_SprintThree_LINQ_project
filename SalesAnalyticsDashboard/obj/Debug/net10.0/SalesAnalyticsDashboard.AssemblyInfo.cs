@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SalesAnalyticsDashboard")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b120483a586800d27af10fce9cf313ba5043cf31")]
 [assembly: System.Reflection.AssemblyProductAttribute("SalesAnalyticsDashboard")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SalesAnalyticsDashboard")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
