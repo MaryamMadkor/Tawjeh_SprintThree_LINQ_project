@@ -5,7 +5,7 @@ using System.Text;
 
 namespace SalesAnalyticsDashboard.Data
 {
-    internal class InMemoryData<T> 
+    internal class InMemoryData
     {
         public List<Sale> Sales { get; set; } = new();
         public List<Category> Categories { get; set; } = new();

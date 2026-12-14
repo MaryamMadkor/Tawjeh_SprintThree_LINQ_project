@@ -20,9 +20,9 @@ namespace SalesAnalyticsDashboard.Services
         private readonly IEnumerable<Product> products;
         private readonly IEnumerable<Customer> customers;
         private readonly IEnumerable<Category> categories;
-        public SalesQueryService(Func<IReadOnlyCollection<Sale>> salelist, 
-            Func<IReadOnlyCollection<Product>> productslist, 
-            Func<IReadOnlyCollection<Customer>> customerlist, 
+        public SalesQueryService(Func<IReadOnlyCollection<Sale>> salelist,
+            Func<IReadOnlyCollection<Product>> productslist,
+            Func<IReadOnlyCollection<Customer>> customerlist,
             Func<IReadOnlyCollection<Category>> categorieslist)
         {
             sales = salelist();
@@ -77,6 +77,15 @@ namespace SalesAnalyticsDashboard.Services
                 false => sales.Where(s => s.Quantity <  quantity).ToList(),
             };
         }
+        public IEnumerable<Sale> GetSalesAboveAmount(decimal amount)
+        {
+            if (amount < 0) { OutputHandler.Error("Invalid Input."); return Enumerable.Empty<Sale>(); }
+            return sales
+                .Join(products, s => s.ProductId, p => p.Id, (s, p) => new { Sale = s, LineTotal = s.Quantity * p.Price })
+                .Where(x => x.LineTotal > amount)
+                .Select(x => x.Sale)
+                .ToList();
+        }
         public IEnumerable<Sale> GetSalesRelativeToProductPrice(decimal price, bool? greaterTlessFequalNull = true)
         {
             if(price <= 0) { OutputHandler.Error("Invalid Input."); return Enumerable.Empty<Sale>(); }
@@ -118,6 +127,16 @@ namespace SalesAnalyticsDashboard.Services
         public IEnumerable<Sale> GetSalesOrderedByDate() => sales.OrderBy(s => s.SaleDate).ToList();
         public IEnumerable<Sale> GetSalesOrderedByAmount() => sales.OrderBy(s => s.Quantity).ToList();
         public IEnumerable<Sale> GetSalesOrderedByboth() => sales.OrderBy(s => s.SaleDate).ThenBy(s => s.Quantity).ToList();
+        public IEnumerable<Sale> GetSalesOrderedByRevenue()
+        {
+            // biggest first, and the Id is only there so that equal revenues always come out in the same order
+            return sales
+                .Join(products, s => s.ProductId, p => p.Id, (s, p) => new { Sale = s, LineTotal = s.Quantity * p.Price })
+                .OrderByDescending(x => x.LineTotal)
+                .ThenBy(x => x.Sale.Id)
+                .Select(x => x.Sale)
+                .ToList();
+        }
         public int GetTotalPageCount(int pageSize)
         {
             if (pageSize <= 0) return 0;
@@ -125,7 +144,8 @@ namespace SalesAnalyticsDashboard.Services
         }
         public ResultPage<Sale> GetPage(int pageIndex, int pageSize)
         {
-            if(pageIndex < 0) { OutputHandler.Error("Invalid input."); return new ResultPage<Sale>(null, null, null); }
+            // pages start from 1.. page 0 or less is not a page
+            if (pageIndex < 1) { OutputHandler.Error("Invalid input."); return new ResultPage<Sale>(null, null, null); }
             var totalpages = GetTotalPageCount(pageSize);
             if (pageIndex > totalpages)
             {
@@ -134,10 +154,17 @@ namespace SalesAnalyticsDashboard.Services
             }
             var resultItems = sales
                 .OrderBy(s => s.SaleDate)
+                .ThenBy(s => s.Id)
                 .Skip((pageIndex - 1) * pageSize)
                 .Take(pageSize)
                 .ToList();
-            return new ResultPage<Sale>(resultItems,(totalpages - pageIndex),pageSize);
+            return new ResultPage<Sale>(resultItems, (totalpages - pageIndex), pageSize);
         }
+        /*
+         so a summary of each function needed in each service:
+                - filters: get by customer, product, category, product price, data range, quantity
+                - order: by date, by quantity, by both
+                - paging.. 
+         */
     }
 }

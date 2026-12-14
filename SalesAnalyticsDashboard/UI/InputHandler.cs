@@ -41,6 +41,16 @@ namespace SalesAnalyticsDashboard.UI
                 Console.WriteLine($"Please enter a valid integer between {min} and {max}.");
             }
         }
+        public static DateTime ReadDate(string prompt)
+        {
+            while (true)
+            {
+                if (!string.IsNullOrEmpty(prompt)) Console.Write(prompt);
+                var raw = Console.ReadLine();
+                if (DateTime.TryParse(raw, out var v)) return v;
+                Console.WriteLine("Please enter a valid date (yyyy-mm-dd).");
+            }
+        }
         public static bool Confirm(string prompt)
         {
             while (true)
